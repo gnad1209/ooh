@@ -31,18 +31,37 @@ export class MailService {
     const pass = process.env.SMTP_PASS;
 
     if (host && user && pass) {
-      this.transporter = nodemailer.createTransport({
-        host,
-        port,
-        secure: port === 465, // true for 465, false for other ports
-        auth: { user, pass },
-        family: 4, // Force socket family to IPv4
-        lookup: ipv4Lookup,
-        tls: {
-          rejectUnauthorized: false,
-        },
-      } as any);
-      this.logger.log(`📧 MailService initialized with SMTP host: ${host}:${port} (IPv4 lookup forced)`);
+      const isGmail = host.includes('gmail.com');
+
+      const config: any = isGmail
+        ? {
+            service: 'gmail',
+            auth: { user, pass },
+            family: 4,
+            connectionTimeout: 10000, // 10s timeout
+            greetingTimeout: 5000,
+            socketTimeout: 15000,
+            tls: {
+              rejectUnauthorized: false,
+            },
+          }
+        : {
+            host,
+            port,
+            secure: port === 465,
+            auth: { user, pass },
+            family: 4,
+            lookup: ipv4Lookup,
+            connectionTimeout: 10000,
+            greetingTimeout: 5000,
+            socketTimeout: 15000,
+            tls: {
+              rejectUnauthorized: false,
+            },
+          };
+
+      this.transporter = nodemailer.createTransport(config);
+      this.logger.log(`📧 MailService initialized for ${isGmail ? 'Gmail Service' : host + ':' + port} (IPv4 optimized)`);
     } else {
       this.logger.warn(
         `⚠️ SMTP credentials (SMTP_HOST, SMTP_USER, SMTP_PASS) not fully set in .env. Emails will be simulated in logs.`,
