@@ -2,7 +2,15 @@ import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import * as dns from 'dns';
 
-// Ensure Node.js DNS prefers IPv4 addresses over IPv6 to prevent ENETUNREACH on cloud containers
+// Custom DNS lookup that forces family: 4 (IPv4) for Nodemailer to prevent ENETUNREACH on Render
+const ipv4Lookup = (hostname: string, opts: any, cb: any) => {
+  if (typeof opts === 'function') {
+    cb = opts;
+    opts = {};
+  }
+  dns.lookup(hostname, { ...opts, family: 4, all: false }, cb);
+};
+
 try {
   dns.setDefaultResultOrder('ipv4first');
 } catch (e) {}
@@ -28,12 +36,12 @@ export class MailService {
         port,
         secure: port === 465, // true for 465, false for other ports
         auth: { user, pass },
-        family: 4, // Force IPv4 socket connection for Render / Cloud hosting
+        lookup: ipv4Lookup,
         tls: {
           rejectUnauthorized: false,
         },
       } as any);
-      this.logger.log(`📧 MailService initialized with SMTP host: ${host}:${port} (IPv4 forced)`);
+      this.logger.log(`📧 MailService initialized with SMTP host: ${host}:${port} (IPv4 lookup forced)`);
     } else {
       this.logger.warn(
         `⚠️ SMTP credentials (SMTP_HOST, SMTP_USER, SMTP_PASS) not fully set in .env. Emails will be simulated in logs.`,
