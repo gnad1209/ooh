@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="bg-glow-1"></div>
+
+  <header>
+    <div class="brand-logo">
+      <a href="/" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.75rem;">
+        <span>🏙️ OOH CITY LIVE</span>
+        <span class="brand-badge">9:16 STORY</span>
+      </a>
+    </div>
+    <a href="/" class="btn-share btn-ig" style="padding: 0.5rem 1.2rem; font-size: 0.85rem;">✨ Tạo Lời Nhắn Của Bạn</a>
+  </header>
+
+  <main class="container" style="max-width: 600px; text-align: center;">
+    <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Khoảnh Khắc OOH Billboard 9:16</h1>
+    <p style="color: var(--text-muted); margin-bottom: 1.8rem;">Lời nhắn từ: <%= submission.email %></p>
+
+    <div class="story-wrapper" style="margin: 0 auto 2rem auto; max-width: 320px;">
+      <% if (submission.oohImageBase64) { %>
+        <img src="<%= submission.oohImageBase64 %>" alt="OOH Billboard 9:16 Story" style="width:100%; height:100%; object-fit:cover;">
+      <% } else { %>
+        <canvas id="oohCanvas"></canvas>
+      <% } %>
+    </div>
+
+    <div class="share-grid" style="max-width: 420px; margin: 0 auto;">
+      <a href="<%= submission.oohImageBase64 || '#' %>" download="OOH_Story_9x16.png" class="btn-share btn-download" style="grid-column: span 2;">
+        📥 Tải Ảnh Story 9:16 Này
+      </a>
+      <a href="/" class="btn-share btn-ig" style="grid-column: span 2; text-decoration: none; margin-top: 0.5rem;">
+        ⚡ Tự Tạo Lời Nhắn Của Riêng Bạn
+      </a>
+    </div>
+  </main>
+
+  <script src="/js/ooh-canvas.js"></script>
+  <% if (!submission.oohImageBase64) { %>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const canvas = document.getElementById('oohCanvas');
+      if (canvas) {
+        const renderer = new OOHBillboardRenderer(canvas);
+        renderer.render("<%= submission.message %>", "<%= submission.email %>");
+      }
+    });
+  </script>
+  <% } %>
+</body>
+</html>

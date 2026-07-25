@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="bg-glow-1"></div>
+
+  <header>
+    <div class="brand-logo">
+      <a href="/" style="text-decoration: none; color: inherit;">🏙️ OOH ADMIN PANEL</a>
+    </div>
+    <div>
+      <a href="/" style="color: var(--primary-cyan); text-decoration: none; font-weight: 600;">← Về Trang Chủ</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <% if (!isAuthed) { %>
+      <!-- Admin Login Form -->
+      <div class="glass-card" style="max-width: 480px; margin: 4rem auto; text-align: center;">
+        <h2 class="card-title" style="justify-content: center; margin-bottom: 1rem;">🔒 Đăng Nhập Quản Trị</h2>
+        <p class="card-subtitle">Vui lòng nhập Key Quản Trị (Admin Key) để xem dữ liệu thu thập</p>
+        
+        <form method="GET" action="/admin">
+          <div class="form-group">
+            <input type="password" name="key" class="form-control" placeholder="Nhập Secret Admin Key (mặc định: admin123)" required style="text-align: center;">
+          </div>
+          <button type="submit" class="btn-submit">🔑 Truy Cập Admin Panel</button>
+        </form>
+      </div>
+    <% } else { %>
+      <!-- Authenticated Dashboard -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h1 style="font-size: 2.2rem; font-weight: 800;">📊 Quản Lý Lượt Điền Thông Tin OOH</h1>
+          <p style="color: var(--text-muted);">Tổng hợp thông tin người dùng & lời nhắn trên hệ thống MongoDB</p>
+        </div>
+        <div>
+          <a href="/api/admin/export?key=<%= adminKey %>" class="btn-share btn-ig" style="text-decoration: none;">
+            📥 Xuất File CSV (Excel)
+          </a>
+        </div>
+      </div>
+
+      <!-- Stats Counters -->
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-number"><%= stats.totalSubmissions %></div>
+          <div class="stat-label">Tổng Lượt Tham Gia</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" style="color: var(--accent-pink);"><%= stats.todaySubmissions %></div>
+          <div class="stat-label">Lượt Hôm Nay</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" style="color: #0072FF;"><%= stats.totalShares %></div>
+          <div class="stat-label">Lượt Chia Sẻ Story</div>
+        </div>
+      </div>
+
+      <!-- Table Card -->
+      <div class="glass-card" style="padding: 1.5rem; overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Email Người Tham Gia</th>
+              <th>Lời Nhắn Biển OOH</th>
+              <th>Lượt Chia Sẻ</th>
+              <th>Thời Gian</th>
+              <th>IP Address</th>
+              <th>Preview</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (submissions && submissions.length > 0) { %>
+              <% submissions.forEach(function(item) { %>
+                <tr>
+                  <td style="font-size: 0.8rem; opacity: 0.7;"><%= item._id %></td>
+                  <td style="font-weight: 700; color: #FFF;"><%= item.email %></td>
+                  <td style="max-width: 320px; line-height: 1.4;"><%= item.message %></td>
+                  <td style="text-align: center;"><span class="brand-badge"><%= item.shareCount || 0 %></span></td>
+                  <td style="font-size: 0.85rem; color: var(--text-muted);"><%= new Date(item.createdAt).toLocaleString('vi-VN') %></td>
+                  <td style="font-size: 0.8rem; color: var(--text-muted);"><%= item.ipAddress || '127.0.0.1' %></td>
+                  <td>
+                    <a href="/preview/<%= item._id %>" target="_blank" style="color: var(--primary-cyan); text-decoration: none; font-size: 0.85rem; font-weight: 600;">
+                      👁️ Xem 9:16
+                    </a>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                  Chưa có lượt tham gia nào. Hãy quay lại trang chủ và thử điền thông tin đầu tiên!
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

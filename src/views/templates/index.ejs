@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <meta name="description" content="Chiếu lời nhắn của bạn lên biển quảng cáo ngoài trời OOH đường phố rực rỡ, chia sẻ ngay lên Instagram & Facebook Story tỷ lệ 9:16!">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="bg-glow-1"></div>
+
+  <!-- Header Navbar -->
+  <header>
+    <div class="brand-logo">
+      <span>🏙️ OOH CITY LIVE</span>
+      <span class="brand-badge">9:16 STORY</span>
+    </div>
+    <div>
+      <a href="/admin?key=admin123" style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 600;">⚡ Admin Portal</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="hero-header">
+      <h1>Chiếu Lời Nhắn Của Bạn Lên <span>Biển OOH Đường Phố</span></h1>
+      <p>Nhập thông tin & gửi lời nhắn của bạn để tỏa sáng trên biển quảng cáo ngoài trời cực chất. Tự động xuất ảnh tỷ lệ 9:16 chuẩn Story cho Instagram & Facebook!</p>
+    </div>
+
+    <div class="app-grid">
+      <!-- Left Column: Data Collection Form -->
+      <div class="glass-card">
+        <h2 class="card-title">✍️ Nhập Thông Tin Tham Gia</h2>
+        <p class="card-subtitle">Điền email và lời nhắn để nhận ảnh OOH Billboard độc quyền của bạn</p>
+
+        <form id="oohForm">
+          <div class="form-group">
+            <label for="emailInput">Email Của Bạn *</label>
+            <input type="email" id="emailInput" class="form-control" placeholder="vd: name@example.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="messageInput">Lời Nhắn Muốn Chiếu Lên Biển OOH *</label>
+            <textarea id="messageInput" class="form-control" placeholder="Nhập lời nhắn của bạn (tối đa 200 ký tự)... Chúc Sài Gòn luôn rực rỡ! ✨" maxlength="200" required>Chào Sài Gòn! Chiếu lời nhắn rực rỡ trên OOH Billboard 9:16 ✨</textarea>
+            <div id="charCounter" class="char-counter">59/200</div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn-submit">
+            <span>⚡ Đưa Lời Nhắn Lên Biển OOH 9:16</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Right Column: Live 9:16 OOH Preview Canvas -->
+      <div class="glass-card preview-container">
+        <h2 class="card-title" style="margin-bottom: 1rem;">📺 Preview OOH Street 9:16</h2>
+        
+        <div class="story-wrapper">
+          <canvas id="oohCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Popup for Completed OOH Story & Social Share -->
+  <div id="shareModal" class="modal-overlay">
+    <div class="modal-content">
+      <button id="closeModalBtn" class="modal-close">✕</button>
+      
+      <h2 style="font-size: 1.6rem; color: #FFF; margin-bottom: 0.5rem;">🎉 Lời Nhắn Đã Lên Biển OOH!</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">Ảnh tỷ lệ 9:16 của bạn đã sẵn sàng để đăng ngay lên Story!</p>
+
+      <div class="story-modal-preview">
+        <img id="modalPreviewImg" src="" alt="OOH Billboard 9:16 Story Preview">
+      </div>
+
+      <div class="share-grid">
+        <button id="btnShareIg" class="btn-share btn-ig">
+          <span>📸 Chia sẻ Instagram Story</span>
+        </button>
+        <button id="btnShareFb" class="btn-share btn-fb">
+          <span>👍 Chia sẻ Facebook Story</span>
+        </button>
+        <button id="btnDownload" class="btn-share btn-download">
+          <span>📥 Tải Ảnh 9:16 Chất Lượng Cao</span>
+        </button>
+        <button id="btnCopyLink" class="btn-share btn-download" style="grid-column: span 2; background: rgba(0, 242, 254, 0.15); border-color: var(--primary-cyan); color: var(--primary-cyan);">
+          <span>🔗 Sao Chép Liên Kết Chia Sẻ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">✨ Đã cập nhật!</div>
+
+  <!-- Scripts -->
+  <script src="/js/ooh-canvas.js"></script>
+  <script src="/js/landing.js"></script>
+</body>
+</html>
