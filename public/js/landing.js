@@ -205,8 +205,17 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Generate 9:16 high quality Base64 PNG image
-      const oohImageBase64 = renderer ? renderer.render(message, email) : '';
+      // Prepare lightweight metadata payload (~0.5KB) instead of sending heavy image Base64 (~2MB)
+      const theme = renderer ? renderer.currentTheme : 'cyberpunk';
+      const textColor = renderer ? renderer.textColor : '#FFFFFF';
+      const textFont = renderer ? renderer.textFont : 'Montserrat';
+      let customBgBase64 = null;
+      if (theme === 'custom' && renderer && renderer.customBgImage) {
+        customBgBase64 = renderer.customBgImage.src;
+      }
+
+      // Render local preview on canvas for instant modal feedback
+      const localPreviewJpg = renderer ? renderer.render(message, email) : '';
 
       submitBtn.disabled = true;
       submitBtn.innerHTML = `<span>⏳ Đang đưa lời nhắn lên biển OOH...</span>`;
@@ -220,7 +229,10 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify({
             email,
             message,
-            oohImageBase64,
+            theme,
+            textColor,
+            textFont,
+            customBgBase64,
           }),
         });
 
@@ -228,8 +240,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (result.success) {
           currentSubmissionData = result.data;
-          // Set preview image in modal
-          modalPreviewImg.src = oohImageBase64;
+          // Set preview image in modal from instant local render
+          if (modalPreviewImg) {
+            modalPreviewImg.src = localPreviewJpg;
+          }
 
           // Show Modal
           shareModal.classList.add('active');
@@ -278,16 +292,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // 4. Download 9:16 Story Image
   if (btnDownload) {
     btnDownload.addEventListener('click', () => {
-      if (currentSubmissionData && currentSubmissionData.id) {
-        window.location.href = `/api/submissions/${currentSubmissionData.id}/download`;
+      const filename = currentSubmissionData?.id 
+        ? `OOH_Story_9x16_${currentSubmissionData.id}.jpg` 
+        : `OOH_Story_9x16_${Date.now()}.jpg`;
+
+      if (canvasElement && renderer) {
+        renderer.render(messageInput ? messageInput.value : '', emailInput ? emailInput.value : '');
+        downloadCanvasDirectly(canvasElement, filename);
         showToast('📥 Đã tải ảnh Story 9:16 về thiết bị!');
         return;
       }
 
-      if (canvasElement && renderer) {
-        renderer.render(messageInput.value, emailInput ? emailInput.value : '');
-        downloadCanvasDirectly(canvasElement, `OOH_Story_9x16_${Date.now()}.jpg`);
+      if (currentSubmissionData && currentSubmissionData.id) {
+        window.location.href = `/api/submissions/${currentSubmissionData.id}/download`;
         showToast('📥 Đã tải ảnh Story 9:16 về thiết bị!');
+        return;
       }
     });
   }

@@ -12,5 +12,17 @@ export class CreateSubmissionDto {
 
   @IsOptional()
   @IsString()
-  oohImageBase64?: string;
+  theme?: string;
+
+  @IsOptional()
+  @IsString()
+  textColor?: string;
+
+  @IsOptional()
+  @IsString()
+  textFont?: string;
+
+  @IsOptional()
+  @IsString()
+  customBgBase64?: string;
 }

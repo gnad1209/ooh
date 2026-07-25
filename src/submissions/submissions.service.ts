@@ -9,7 +9,10 @@ export interface ISubmission {
   _id: string;
   email: string;
   message: string;
-  oohImageBase64?: string;
+  theme?: string;
+  textColor?: string;
+  textFont?: string;
+  customBgBase64?: string;
   shareCount: number;
   ipAddress?: string;
   createdAt: Date;
@@ -40,7 +43,10 @@ export class SubmissionsService {
           _id: saved._id.toString(),
           email: saved.email,
           message: saved.message,
-          oohImageBase64: saved.oohImageBase64,
+          theme: saved.theme,
+          textColor: saved.textColor,
+          textFont: saved.textFont,
+          customBgBase64: saved.customBgBase64,
           shareCount: saved.shareCount || 0,
           ipAddress: saved.ipAddress,
           createdAt: saved.createdAt || new Date(),
@@ -57,7 +63,10 @@ export class SubmissionsService {
         _id: 'sub_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
         email: createSubmissionDto.email,
         message: createSubmissionDto.message,
-        oohImageBase64: createSubmissionDto.oohImageBase64,
+        theme: createSubmissionDto.theme || 'cyberpunk',
+        textColor: createSubmissionDto.textColor || '#FFFFFF',
+        textFont: createSubmissionDto.textFont || 'Montserrat',
+        customBgBase64: createSubmissionDto.customBgBase64,
         shareCount: 0,
         ipAddress,
         createdAt: new Date(),
@@ -80,13 +89,21 @@ export class SubmissionsService {
   async findAll(): Promise<ISubmission[]> {
     try {
       if (this.isMongoConnected()) {
-        const mongoResults = await this.submissionModel.find().sort({ createdAt: -1 }).exec();
+        const mongoResults = await this.submissionModel
+          .find()
+          .select('-customBgBase64')
+          .sort({ createdAt: -1 })
+          .lean()
+          .exec();
+
         if (mongoResults && mongoResults.length > 0) {
-          return mongoResults.map((item) => ({
+          return mongoResults.map((item: any) => ({
             _id: item._id.toString(),
             email: item.email,
             message: item.message,
-            oohImageBase64: item.oohImageBase64,
+            theme: item.theme || 'cyberpunk',
+            textColor: item.textColor || '#FFFFFF',
+            textFont: item.textFont || 'Montserrat',
             shareCount: item.shareCount || 0,
             ipAddress: item.ipAddress,
             createdAt: item.createdAt || new Date(),
@@ -109,7 +126,10 @@ export class SubmissionsService {
             _id: doc._id.toString(),
             email: doc.email,
             message: doc.message,
-            oohImageBase64: doc.oohImageBase64,
+            theme: doc.theme || 'cyberpunk',
+            textColor: doc.textColor || '#FFFFFF',
+            textFont: doc.textFont || 'Montserrat',
+            customBgBase64: doc.customBgBase64,
             shareCount: doc.shareCount || 0,
             ipAddress: doc.ipAddress,
             createdAt: doc.createdAt || new Date(),

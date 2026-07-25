@@ -11,8 +11,17 @@ export class Submission {
   @Prop({ required: true, trim: true, maxlength: 250 })
   message: string;
 
+  @Prop({ required: false, default: 'cyberpunk' })
+  theme?: string;
+
+  @Prop({ required: false, default: '#FFFFFF' })
+  textColor?: string;
+
+  @Prop({ required: false, default: 'Montserrat' })
+  textFont?: string;
+
   @Prop({ required: false })
-  oohImageBase64?: string;
+  customBgBase64?: string;
 
   @Prop({ default: 0 })
   shareCount: number;
@@ -25,3 +34,4 @@ export class Submission {
 }
 
 export const SubmissionSchema = SchemaFactory.createForClass(Submission);
+SubmissionSchema.index({ createdAt: -1 });

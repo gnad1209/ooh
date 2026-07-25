@@ -31,7 +31,10 @@ export class SubmissionsController {
         id: result._id,
         email: result.email,
         message: result.message,
-        oohImageBase64: result.oohImageBase64,
+        theme: result.theme,
+        textColor: result.textColor,
+        textFont: result.textFont,
+        customBgBase64: result.customBgBase64,
         createdAt: result.createdAt,
       },
     };
@@ -45,21 +48,26 @@ export class SubmissionsController {
   @Get('submissions/:id/download')
   async downloadImage(@Param('id') id: string, @Res() res: Response) {
     const submission = await this.submissionsService.findOne(id);
-    if (!submission || !submission.oohImageBase64) {
-      return res.status(404).send('Ảnh không tồn tại hoặc đã bị xóa');
+    if (!submission) {
+      return res.status(404).send('Lời nhắn không tồn tại hoặc đã bị xóa');
     }
 
-    try {
-      const base64Data = submission.oohImageBase64.replace(/^data:image\/\w+;base64,/, '');
-      const imgBuffer = Buffer.from(base64Data, 'base64');
+    if (submission.customBgBase64) {
+      try {
+        const base64Data = submission.customBgBase64.replace(/^data:image\/\w+;base64,/, '');
+        const imgBuffer = Buffer.from(base64Data, 'base64');
 
-      res.setHeader('Content-Type', 'image/png');
-      res.setHeader('Content-Disposition', `attachment; filename="OOH_Story_9x16_${id}.png"`);
-      res.setHeader('Content-Length', imgBuffer.length.toString());
-      return res.send(imgBuffer);
-    } catch (err) {
-      return res.status(500).send('Lỗi xuất file ảnh');
+        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Content-Disposition', `attachment; filename="OOH_Story_9x16_${id}.png"`);
+        res.setHeader('Content-Length', imgBuffer.length.toString());
+        return res.send(imgBuffer);
+      } catch (err) {
+        return res.status(500).send('Lỗi xuất file ảnh');
+      }
     }
+
+    // Redirect to share preview page where client renders 9:16 OOH canvas live
+    return res.redirect(`/preview/${id}`);
   }
 
   @Get('admin/submissions')
