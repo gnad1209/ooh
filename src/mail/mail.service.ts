@@ -11,31 +11,20 @@ export class MailService {
   }
 
   private initTransporter() {
-    const user = process.env.SMTP_USER || process.env.MAIL_ACCOUNT;
-    const pass = process.env.SMTP_PASS || process.env.MAIL_PASSWORD;
-    const host = process.env.SMTP_HOST;
-    const port = parseInt(process.env.SMTP_PORT || '587', 10);
+    const user = process.env.MAIL_ACCOUNT || process.env.SMTP_USER;
+    const pass = process.env.MAIL_PASSWORD || process.env.SMTP_PASS;
 
     if (user && pass) {
-      if (!host || host.includes('gmail')) {
-        this.transporter = nodemailer.createTransport({
-          service: 'gmail',
-          auth: { user, pass },
-        });
-        this.logger.log(`📧 MailService initialized with Gmail Service (${user})`);
-      } else {
-        this.transporter = nodemailer.createTransport({
-          host,
-          port,
-          secure: port === 465,
-          auth: { user, pass },
-        });
-        this.logger.log(`📧 MailService initialized with SMTP host: ${host}:${port}`);
-      }
+      this.transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user,
+          pass,
+        },
+      });
+      this.logger.log(`📧 MailService initialized with Gmail Service (${user})`);
     } else {
-      this.logger.warn(
-        `⚠️ SMTP credentials (SMTP_USER / MAIL_ACCOUNT, SMTP_PASS / MAIL_PASSWORD) not set in .env. Emails will be simulated.`,
-      );
+      this.logger.warn(`⚠️ MAIL_ACCOUNT / MAIL_PASSWORD not set in .env. Emails will be simulated.`);
     }
   }
 
