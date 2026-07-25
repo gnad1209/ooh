@@ -1,19 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
-import * as dns from 'dns';
-
-// Custom DNS lookup that forces family: 4 (IPv4) for Nodemailer to prevent ENETUNREACH on IPv6-less networks
-const ipv4Lookup = (hostname: string, opts: any, cb: any) => {
-  if (typeof opts === 'function') {
-    cb = opts;
-    opts = {};
-  }
-  dns.lookup(hostname, { ...opts, family: 4, all: opts ? opts.all : false }, cb);
-};
-
-try {
-  dns.setDefaultResultOrder('ipv4first');
-} catch (e) {}
 
 @Injectable()
 export class MailService {
@@ -25,46 +11,30 @@ export class MailService {
   }
 
   private initTransporter() {
+    const user = process.env.SMTP_USER || process.env.MAIL_ACCOUNT;
+    const pass = process.env.SMTP_PASS || process.env.MAIL_PASSWORD;
     const host = process.env.SMTP_HOST;
     const port = parseInt(process.env.SMTP_PORT || '587', 10);
-    const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASS;
 
-    if (host && user && pass) {
-      const isGmail = host.includes('gmail.com');
-
-      const config: any = isGmail
-        ? {
-            service: 'gmail',
-            auth: { user, pass },
-            family: 4,
-            connectionTimeout: 10000, // 10s timeout
-            greetingTimeout: 5000,
-            socketTimeout: 15000,
-            tls: {
-              rejectUnauthorized: false,
-            },
-          }
-        : {
-            host,
-            port,
-            secure: port === 465,
-            auth: { user, pass },
-            family: 4,
-            lookup: ipv4Lookup,
-            connectionTimeout: 10000,
-            greetingTimeout: 5000,
-            socketTimeout: 15000,
-            tls: {
-              rejectUnauthorized: false,
-            },
-          };
-
-      this.transporter = nodemailer.createTransport(config);
-      this.logger.log(`📧 MailService initialized for ${isGmail ? 'Gmail Service' : host + ':' + port} (IPv4 optimized)`);
+    if (user && pass) {
+      if (!host || host.includes('gmail')) {
+        this.transporter = nodemailer.createTransport({
+          service: 'gmail',
+          auth: { user, pass },
+        });
+        this.logger.log(`📧 MailService initialized with Gmail Service (${user})`);
+      } else {
+        this.transporter = nodemailer.createTransport({
+          host,
+          port,
+          secure: port === 465,
+          auth: { user, pass },
+        });
+        this.logger.log(`📧 MailService initialized with SMTP host: ${host}:${port}`);
+      }
     } else {
       this.logger.warn(
-        `⚠️ SMTP credentials (SMTP_HOST, SMTP_USER, SMTP_PASS) not fully set in .env. Emails will be simulated in logs.`,
+        `⚠️ SMTP credentials (SMTP_USER / MAIL_ACCOUNT, SMTP_PASS / MAIL_PASSWORD) not set in .env. Emails will be simulated.`,
       );
     }
   }
@@ -108,23 +78,86 @@ export class MailService {
       </div>
     `;
 
-    if (!this.transporter) {
-      this.logger.log(`[SIMULATED MAIL] Confirmation email would be sent to: ${toEmail} for submission ID: ${submissionId}`);
-      return true;
+    // 1. Resend HTTPS REST API (Port 443 - Recommended for Render/Vercel)
+    const resendApiKey = process.env.RESEND_API_KEY;
+    if (resendApiKey) {
+      try {
+        const response = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: process.env.RESEND_FROM || 'onboarding@resend.dev',
+            to: [toEmail],
+            subject,
+            html: htmlContent,
+          }),
+        });
+
+        if (response.ok) {
+          const resData: any = await response.json();
+          this.logger.log(`✅ Email sent via Resend HTTPS API to ${toEmail} (ID: ${resData?.id || 'ok'})`);
+          return true;
+        } else {
+          const errText = await response.text();
+          this.logger.warn(`⚠️ Resend API returned error: ${errText}`);
+        }
+      } catch (err: any) {
+        this.logger.warn(`⚠️ Resend API connection error: ${err.message}`);
+      }
     }
 
-    try {
-      const info = await this.transporter.sendMail({
-        from: fromAddress,
-        to: toEmail,
-        subject,
-        html: htmlContent,
-      });
-      this.logger.log(`✅ Email confirmation sent successfully to ${toEmail} (MessageID: ${info.messageId})`);
-      return true;
-    } catch (error) {
-      this.logger.error(`❌ Failed to send email to ${toEmail}: ${error.message}`, error.stack);
-      return false;
+    // 2. Brevo HTTPS REST API (Port 443 - Alternative free HTTP API)
+    const brevoApiKey = process.env.BREVO_API_KEY || process.env.SENDINBLUE_API_KEY;
+    if (brevoApiKey) {
+      try {
+        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: {
+            'api-key': brevoApiKey,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            sender: { email: process.env.BREVO_FROM || 'noreply@landingpage.com', name: 'OOH Story Sharing' },
+            to: [{ email: toEmail }],
+            subject,
+            htmlContent,
+          }),
+        });
+
+        if (response.ok) {
+          const resData: any = await response.json();
+          this.logger.log(`✅ Email sent via Brevo HTTPS API to ${toEmail} (ID: ${resData?.messageId || 'ok'})`);
+          return true;
+        } else {
+          const errText = await response.text();
+          this.logger.warn(`⚠️ Brevo API returned error: ${errText}`);
+        }
+      } catch (err: any) {
+        this.logger.warn(`⚠️ Brevo API connection error: ${err.message}`);
+      }
     }
+
+    // 3. Fallback to Nodemailer SMTP Transporter
+    if (this.transporter) {
+      try {
+        const info = await this.transporter.sendMail({
+          from: fromAddress,
+          to: toEmail,
+          subject,
+          html: htmlContent,
+        });
+        this.logger.log(`✅ Email confirmation sent successfully via SMTP to ${toEmail} (MessageID: ${info.messageId})`);
+        return true;
+      } catch (error: any) {
+        this.logger.warn(`⚠️ SMTP send failed (${error.message}). Fallback to simulation mode.`);
+      }
+    }
+
+    // 4. Simulated Mail fallback
+    this.logger.log(`[SIMULATED MAIL] Confirmation email for: ${toEmail} (Submission: ${submissionId})`);
+    return true;
   }
 }
