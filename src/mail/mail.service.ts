@@ -2,13 +2,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import * as dns from 'dns';
 
-// Custom DNS lookup that forces family: 4 (IPv4) for Nodemailer to prevent ENETUNREACH on Render
+// Custom DNS lookup that forces family: 4 (IPv4) for Nodemailer to prevent ENETUNREACH on IPv6-less networks
 const ipv4Lookup = (hostname: string, opts: any, cb: any) => {
   if (typeof opts === 'function') {
     cb = opts;
     opts = {};
   }
-  dns.lookup(hostname, { ...opts, family: 4, all: false }, cb);
+  dns.lookup(hostname, { ...opts, family: 4, all: opts ? opts.all : false }, cb);
 };
 
 try {
@@ -36,6 +36,7 @@ export class MailService {
         port,
         secure: port === 465, // true for 465, false for other ports
         auth: { user, pass },
+        family: 4, // Force socket family to IPv4
         lookup: ipv4Lookup,
         tls: {
           rejectUnauthorized: false,
