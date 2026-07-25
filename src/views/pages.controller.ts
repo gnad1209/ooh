@@ -32,9 +32,12 @@ export class PagesController {
 
   @Get('admin')
   @Render('admin')
-  async getAdminPage(@Query('key') key: string) {
+  async getAdminPage(@Query('key') key?: string) {
     const adminKey = process.env.ADMIN_KEY || 'admin123';
-    const isAuthed = key === adminKey;
+    const isAuthed = !!key && key === adminKey;
+    const hasAttempted = key !== undefined;
+    const errorMessage = hasAttempted && !isAuthed ? '⚠️ Key Quản Trị không chính xác!' : '';
+
     let submissions = [];
     let stats = { totalSubmissions: 0, todaySubmissions: 0, totalShares: 0 };
 
@@ -46,6 +49,7 @@ export class PagesController {
     return {
       title: 'Bảng Quản Trị Admin - Tổng Hợp Lời Nhắn OOH',
       isAuthed,
+      errorMessage,
       adminKey: isAuthed ? adminKey : '',
       submissions,
       stats,

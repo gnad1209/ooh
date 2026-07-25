@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title><%= title %></title>
   <meta name="description" content="Chiếu lời nhắn của bạn lên biển quảng cáo ngoài trời OOH đường phố rực rỡ, chia sẻ ngay lên Instagram & Facebook Story tỷ lệ 9:16!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dancing+Script:wght@700&family=Montserrat:wght@400;600;800;900&family=Outfit:wght@400;600;800&family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -15,9 +18,6 @@
     <div class="brand-logo">
       <span>🏙️ OOH CITY LIVE</span>
       <span class="brand-badge">9:16 STORY</span>
-    </div>
-    <div>
-      <a href="/admin?key=admin123" style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 600;">⚡ Admin Portal</a>
     </div>
   </header>
 
@@ -40,8 +40,63 @@
             <input type="email" id="emailInput" class="form-control" placeholder="vd: name@example.com" required>
           </div>
 
+          <!-- OOH Billboard Theme & Custom Upload Selector -->
           <div class="form-group">
-            <label for="messageInput">Lời Nhắn Muốn Chiếu Lên Biển OOH *</label>
+            <label>🌆 Chọn Mẫu Biển OOH hoặc Tải Ảnh Nền:</label>
+            <div class="theme-selector">
+              <button type="button" class="theme-btn active" data-theme="cyberpunk">🌆 Sài Gòn Cyber</button>
+              <button type="button" class="theme-btn" data-theme="timessquare">🗽 Times Square</button>
+              <button type="button" class="theme-btn" data-theme="metro">🚇 Metro Station</button>
+              <button type="button" class="theme-btn" data-theme="hologram">🌌 Hologram</button>
+              <button type="button" class="theme-btn upload-btn" id="btnUploadBg">📁 Tải Ảnh Nền</button>
+              <input type="file" id="customBgInput" accept="image/*" style="display: none;">
+            </div>
+          </div>
+
+          <!-- Text Color & Font Customization Controls -->
+          <div class="form-group">
+            <div class="style-controls-grid">
+              <div>
+                <label for="fontSelect">🔤 Kiểu Chữ (Font):</label>
+                <select id="fontSelect" class="form-control">
+                  <option value="Montserrat" selected>🏙️ Montserrat (Hiện Đại)</option>
+                  <option value="Bebas Neue">🚀 Bebas Neue (In Hoa Nổi Bật)</option>
+                  <option value="Outfit">✨ Outfit (Thanh Lịch)</option>
+                  <option value="Dancing Script">✍️ Dancing Script (Viết Tay)</option>
+                  <option value="Pacifico">🎨 Pacifico (Nghệ Thuật)</option>
+                </select>
+              </div>
+              <div>
+                <label>🎨 Màu Chữ:</label>
+                <div class="color-palette">
+                  <button type="button" class="color-swatch active" data-color="#FFFFFF" style="background: #FFFFFF;" title="Crisp White"></button>
+                  <button type="button" class="color-swatch" data-color="#00F2FE" style="background: #00F2FE;" title="Neon Cyan"></button>
+                  <button type="button" class="color-swatch" data-color="#FF007F" style="background: #FF007F;" title="Electric Pink"></button>
+                  <button type="button" class="color-swatch" data-color="#FFD700" style="background: #FFD700;" title="Sunset Gold"></button>
+                  <button type="button" class="color-swatch" data-color="#00FF87" style="background: #00FF87;" title="Emerald Green"></button>
+                  <input type="color" id="customColorPicker" value="#FFFFFF" class="color-picker-input" title="Chọn màu tùy chỉnh">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <label for="messageInput" style="margin-bottom: 0;">Lời Nhắn Muốn Chiếu Lên Biển OOH *</label>
+            </div>
+
+            <!-- AI Message Suggestion Chips -->
+            <div class="ai-generator-box">
+              <div class="ai-title">✨ Trợ Lý AI Gợi Ý Lời Nhắn:</div>
+              <div class="ai-chips">
+                <button type="button" class="chip-btn" data-topic="love">💖 Tình Yêu</button>
+                <button type="button" class="chip-btn" data-topic="motivation">🔥 Động Lực</button>
+                <button type="button" class="chip-btn" data-topic="birthday">🎂 Sinh Nhật</button>
+                <button type="button" class="chip-btn" data-topic="funny">🤣 Hài Hước</button>
+                <button type="button" class="chip-btn chip-ai-magic" id="btnAiMagic">✨ AI Ngẫu Nhiên</button>
+              </div>
+            </div>
+
             <textarea id="messageInput" class="form-control" placeholder="Nhập lời nhắn của bạn (tối đa 200 ký tự)... Chúc Sài Gòn luôn rực rỡ! ✨" maxlength="200" required>Chào Sài Gòn! Chiếu lời nhắn rực rỡ trên OOH Billboard 9:16 ✨</textarea>
             <div id="charCounter" class="char-counter">59/200</div>
           </div>

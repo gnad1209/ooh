@@ -32,7 +32,7 @@
     </div>
 
     <div class="share-grid" style="max-width: 420px; margin: 0 auto;">
-      <a href="<%= submission.oohImageBase64 || '#' %>" download="OOH_Story_9x16.png" class="btn-share btn-download" style="grid-column: span 2;">
+      <a href="/api/submissions/<%= submission._id %>/download" class="btn-share btn-download" style="grid-column: span 2; text-decoration: none;">
         📥 Tải Ảnh Story 9:16 Này
       </a>
       <a href="/" class="btn-share btn-ig" style="grid-column: span 2; text-decoration: none; margin-top: 0.5rem;">
@@ -42,7 +42,6 @@
   </main>
 
   <script src="/js/ooh-canvas.js"></script>
-  <% if (!submission.oohImageBase64) { %>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const canvas = document.getElementById('oohCanvas');
@@ -50,8 +49,63 @@
         const renderer = new OOHBillboardRenderer(canvas);
         renderer.render("<%= submission.message %>", "<%= submission.email %>");
       }
+
+      function downloadImageSrc(imageSrc, filename) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = img.naturalWidth || 1080;
+          tempCanvas.height = img.naturalHeight || 1920;
+          const ctx = tempCanvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          tempCanvas.toBlob((blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+              try {
+                if (document.body.contains(a)) document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+              } catch(e) {}
+            }, 120000);
+          }, 'image/png');
+        };
+        img.src = imageSrc;
+      }
+
+      const btnShareDownload = document.getElementById('btnShareDownload');
+      if (btnShareDownload) {
+        btnShareDownload.addEventListener('click', () => {
+          let base64Src = "<%= submission.oohImageBase64 || '' %>";
+          if (base64Src) {
+            downloadImageSrc(base64Src, "OOH_Story_9x16_<%= submission._id %>.png");
+          } else if (canvas) {
+            canvas.toBlob((blob) => {
+              if (!blob) return;
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.style.display = 'none';
+              a.href = url;
+              a.download = "OOH_Story_9x16_<%= submission._id %>.png";
+              document.body.appendChild(a);
+              a.click();
+              setTimeout(() => {
+                try {
+                  if (document.body.contains(a)) document.body.removeChild(a);
+                  URL.revokeObjectURL(url);
+                } catch(e) {}
+              }, 120000);
+            }, 'image/png');
+          }
+        });
+      }
     });
   </script>
-  <% } %>
 </body>
 </html>
