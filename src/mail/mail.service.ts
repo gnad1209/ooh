@@ -1,5 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
+import * as dns from 'dns';
+
+// Ensure Node.js DNS prefers IPv4 addresses over IPv6 to prevent ENETUNREACH on cloud containers
+try {
+  dns.setDefaultResultOrder('ipv4first');
+} catch (e) {}
 
 @Injectable()
 export class MailService {
@@ -22,8 +28,12 @@ export class MailService {
         port,
         secure: port === 465, // true for 465, false for other ports
         auth: { user, pass },
-      });
-      this.logger.log(`📧 MailService initialized with SMTP host: ${host}:${port}`);
+        family: 4, // Force IPv4 socket connection for Render / Cloud hosting
+        tls: {
+          rejectUnauthorized: false,
+        },
+      } as any);
+      this.logger.log(`📧 MailService initialized with SMTP host: ${host}:${port} (IPv4 forced)`);
     } else {
       this.logger.warn(
         `⚠️ SMTP credentials (SMTP_HOST, SMTP_USER, SMTP_PASS) not fully set in .env. Emails will be simulated in logs.`,
