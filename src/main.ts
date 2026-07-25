@@ -5,12 +5,15 @@ import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
 import { AppModule } from './app.module';
-import { Logger } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { json, urlencoded } from 'express';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Enable global validation pipe for DTO validation
+  app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
 
   // Increase body payload limits to handle base64 image uploads
   app.use(json({ limit: '50mb' }));

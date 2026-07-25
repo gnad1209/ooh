@@ -51,6 +51,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      // Validate strict email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showToast('⚠️ Email không hợp lệ. Vui lòng kiểm tra lại! (vd: name@example.com)');
+        emailInput.focus();
+        return;
+      }
+
       // Generate 9:16 high quality Base64 PNG image
       const oohImageBase64 = renderer ? renderer.render(message, email) : '';
 
